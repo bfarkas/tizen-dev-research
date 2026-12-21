@@ -4,6 +4,8 @@ The T-KTM2DEUC 1400.2 image contains three privacy-relevant services. The
 observations below come from the service definitions, binaries and packaged
 configuration. They describe what the firmware is capable of starting and what
 endpoints its binaries reference, not what a particular TV has sent.
+Hashes of the examined files are listed in
+[method-and-limits.md](method-and-limits.md#examined-files).
 
 | Service | Main executable | Runs as | Packaged activation evidence |
 |---|---|---|---|
