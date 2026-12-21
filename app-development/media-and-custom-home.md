@@ -15,6 +15,17 @@ That means hardware-accelerated decoding of the formats the TV supports is
 available to any app without extra work. It also means an app cannot add a
 codec or audio path that the firmware does not implement.
 
+Observed with web apps on the tested TV:
+
+- MP4 files and HLS streams played in a plain `<video>`.
+- **Low-latency HLS stalled** for about 86 seconds before the first frame. With
+  low-latency mode turned off on the streaming server, the same live stream
+  started after about 12 seconds.
+- The video layer is toned differently from the page, so a video with a flat
+  background can show as a lighter box on a matching panel.
+- An animated WebP set to play once played twice. Cut it off with a timer and
+  show a still image.
+
 ## DTS passthrough
 
 DTS passthrough sends the undecoded DTS bitstream to an AV receiver over HDMI or

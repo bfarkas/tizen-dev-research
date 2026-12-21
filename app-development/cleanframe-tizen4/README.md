@@ -19,8 +19,9 @@ The patch set in [`patches/`](patches/) changes only the generated checkout:
 | Remove the Art Mode tile | The art app is present on a non-Frame TV but does nothing visible |
 | Reassert focus at 250, 900 and 1800 ms after resume | Tizen can restore the web view before remote-input focus settles |
 
-The package manifest and both signature files are validated before the script
-reports success.
+Before reporting success, the script checks that the widget contains
+`author-signature.xml` and `signature1.xml` and that the manifest has the
+expected app ID and requires Tizen 4.0.
 
 ## Requirements
 
@@ -30,8 +31,10 @@ reports success.
 
 ## Build
 
+Replace `your-profile-name` with your configured Tizen Studio signing profile name.
+
 ```sh
-export TIZEN_PROFILE=<profile>
+export TIZEN_PROFILE="your-profile-name"
 ./build.sh
 ```
 
@@ -40,7 +43,7 @@ ID is `cleantv001`, producing the app ID `cleantv001.CleanFrame`. Override it
 with a ten-character alphanumeric package ID:
 
 ```sh
-TIZEN_PROFILE=<profile> CLEANFRAME_PACKAGE_ID=myframe001 ./build.sh
+TIZEN_PROFILE="your-profile-name" CLEANFRAME_PACKAGE_ID=myframe001 ./build.sh
 ```
 
 Optional environment variables:
@@ -62,18 +65,18 @@ record the hash of the artifact you actually install.
 ## Install
 
 Connect to the TV's development interface and install the package. Replace
-`<tv-ip>` and `<profile>` as appropriate.
+`<tv-ip>` with your TV's address.
 
 ```sh
 sdb connect <tv-ip>:26101
 tizen install -n out/CleanFrame-tizen4-58ac92a.wgt -s <tv-ip>:26101
 ```
 
-Open the app from the TV's **Apps** screen. Remote launch of this `.wgt` was
-not reliable on the tested firmware. Remove it from the Apps menu or with:
+Open the app from the TV's **Apps** screen. `tizen run` was not reliable for
+`.wgt` apps on the tested firmware. Remove it from the Apps menu or with:
 
 ```sh
-tizen uninstall -p cleantv001 -s <tv-ip>:26101
+tizen uninstall -p cleantv001.CleanFrame -s <tv-ip>:26101
 ```
 
 The app stores its preferences in its own `localStorage` space. It does not

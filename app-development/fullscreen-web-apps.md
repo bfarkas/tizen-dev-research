@@ -54,7 +54,8 @@ Rules that matter on this TV generation:
 
 - **Package IDs are short and alphanumeric.** The `package` value must be
   exactly ten alphanumeric characters with no dots; the application ID is
-  `<package>.<name>`. A dotted package ID is rejected at install time.
+  `<package>.<name>`. A dotted package ID is rejected at install time with
+  `install failed[118019]`.
 - **`required_version` is a hard gate.** A package that requires Tizen 6.5 will
   not install on Tizen 4.0. Set the required version in your own manifest rather
   than editing an upstream project in place.
@@ -64,6 +65,9 @@ Rules that matter on this TV generation:
   privilege. Launching other apps uses `application.launch`.
 - **Enable `hwkey-event`** if the app needs to receive remote-control key
   events.
+- **Network access** needs the `internet` privilege and an `<access>` entry,
+  for example `<access origin="*" subdomains="true"/>` (narrow the origin if
+  you can).
 - Keep the package and application IDs stable across updates. Changing them
   creates a separate installed app and a separate data directory.
 
@@ -74,9 +78,13 @@ tizen package -t wgt -s <profile> -o out -- path/to/app/
 ```
 
 Tizen produces a signed widget with `author-signature.xml` and
-`signature1.xml`. Signed builds are not bit-reproducible because ZIP metadata
-and the signature envelope vary. Record the hash of the exact artifact that you
-install:
+`signature1.xml`. The file is named after the manifest's `<name>` (`My App.wgt`
+for the example above), and some runs wrote it to
+`<tizen-studio>/tools/ide/bin/out/` instead of the `-o` directory. Rename or
+move it before installing; the commands below assume `out/MyApp.wgt`.
+
+Signed builds are not bit-reproducible because ZIP metadata and the signature
+envelope vary. Record the hash of the exact artifact that you install:
 
 ```sh
 shasum -a 256 out/MyApp.wgt
@@ -106,13 +114,14 @@ Observed behavior on the tested set:
   separate install-permit step was not required.
 - Reinstalling over a running app replaces the installed version; reopen the
   app afterwards.
-- `tizen run` was not reliable for `.wgt` apps on this firmware. Launching from
-  the Apps screen was the dependable path.
-- SDB connections do not survive standby or a power cycle. Reconnect before
-  installing again.
+- `tizen run` was not reliable for `.wgt` apps on this firmware. Use
+  `sdb shell '0 was_execute <package>.<name>'` or the Apps screen.
+- SDB connections do not survive standby or a power cycle. Reconnect right
+  before installing. If `sdb connect` fails although the TV's port is open, run
+  `sdb kill-server`, `sdb start-server` and connect again.
 - The development shell is deliberately restricted. Do not build an app or
-  workflow that assumes general shell access, log retrieval, or file access over
-  SDB.
+  workflow that assumes general shell access, `dlog` retrieval, or file access
+  over SDB. Use the web inspector below for console output.
 
 Useful read-only checks from the development host:
 
@@ -121,29 +130,82 @@ sdb shell '0 applist'
 sdb shell '0 runcheck myapp00001'
 ```
 
-Uninstall with:
+Uninstall a web app with its full application ID (the bare package ID was
+refused as not existing):
 
 ```sh
-tizen uninstall -p myapp00001 -s <tv-ip>:26101
+tizen uninstall -p myapp00001.Home -s <tv-ip>:26101
 ```
+
+## Debugging on the TV
+
+Start the app in debug mode. The output ends with `port: <port>`:
+
+```sh
+sdb shell '0 debug myapp00001.Home'
+sdb forward tcp:<port> tcp:<port>
+curl http://127.0.0.1:<port>/json
+```
+
+The JSON lists a DevTools WebSocket for the page, which gives you the console
+and JavaScript evaluation. The inspector is very old: network emulation and
+request interception did not work. To simulate an outage, put a proxy you
+control between the app and its server.
+
+To drive the TV without its remote, send key codes over the TV's network remote
+API (port 8002, after accepting the token prompt; port 8001 refused the
+connection as unauthorized) or through Home Assistant's `remote.send_command`.
+Home Assistant cannot hold a key down, so test long presses with the real
+remote.
 
 ## Runtime constraints
 
-The web runtime on this generation is old. The following rules avoid problems
-that showed up during development:
+The web engine is Chromium 56 (`Chrome/56.0.2924.0` in the TV browser's user
+agent). The following rules avoid problems that showed up during development:
 
-- Write **ES5-compatible JavaScript**. Avoid syntax introduced after ES5 in the
-  app's main runtime path.
-- Avoid modern CSS layout features such as `inset` and flex `gap`. Use explicit
-  positions, margins and transforms where necessary.
+- **ES5 is the safe default.** A bundle built for `chrome56,es2017` also ran on
+  the TV, so newer syntax works if your build targets that level. Do not use
+  runtime APIs newer than ES2017.
+- Avoid CSS that Chromium 56 lacks: `inset`, flex `gap`, grid,
+  `backdrop-filter`, `:focus-visible` and `:focus-within`. Flexbox, `calc()`
+  and custom properties work.
 - Design for a fixed 1920x1080 stage and scale as a whole rather than building a
   responsive layout for arbitrary window sizes.
-- Remote input arrives as keyboard events. Map `keyCode` rather than
-  `event.key`; arrow keys, Enter/OK and Back work without registering every key.
+- Remote input arrives as keyboard events; see [Remote keys](#remote-keys).
 - The app has no general filesystem or process access. It can use Tizen web
   APIs and network privileges that it declares.
 - The physical Home button always opens Samsung Smart Hub. A third-party app
   cannot replace that behavior.
+- In the TV's web browser, `localStorage` survived closing the browser and
+  switching the TV off and on (not proven to be a cold boot).
+
+## Remote keys
+
+Map `keyCode` rather than `event.key`.
+
+| Key | `keyCode` | Needs `tizen.tvinputdevice.registerKey` |
+|---|---|---|
+| Left, Up, Right, Down | 37, 38, 39, 40 | No |
+| OK | 13 | No |
+| Back | 10009 | No |
+| Play/Pause | 10252 | Yes |
+| Color keys | 403–406 | Yes (unregistered, only `keyup` arrived) |
+| Number and media keys | Read with `getSupportedKeys()` | Yes |
+| Back on the on-screen keyboard | 65385 | No |
+
+A held OK key behaved differently in two apps: one saw a single `keydown` and
+`keyup`, the other saw repeated `keydown` events. For long press, time from the
+first `keydown`, ignore repeats, and use a timer or the `keyup`. The on-screen
+keyboard's Back closes the keyboard but leaves the text field focused, so blur
+it yourself.
+
+## Network
+
+A packaged app is not served from your server's origin, so the server must
+allow cross-origin requests. Plain HTTP on the LAN worked. So did HTTPS and
+secure WebSockets with a public Let's Encrypt certificate. An `<img>` cannot
+send authorization headers, so protect private pictures another way, such as an
+unguessable path that expires.
 
 ## Opening system screens
 
@@ -155,6 +217,19 @@ These targets were verified on the tested firmware:
 | Samsung Home / Smart Hub | `tizen.application.launch('com.samsung.tv.csfs', ...)` | Opens Smart Hub |
 | TV settings | App control with operation `http://tizen.org/appcontrol/operation/default`, target `org.tizen.menu`, data `MENUID=mainmenu` | Opens the main settings menu |
 | Installed apps | `tizen.application.getAppsInfo(...)` | Returns installed public and user apps |
+
+For other installed apps:
+
+- The IDs in `0 applist` are not always the ones to launch. Netflix listed a
+  store ID but launched through `tizen.application.launch` as
+  `org.tizen.netflix-app`; launching the store ID that way left a black screen.
+- `getAppsInfo` returned about 270 entries, including services and stubs, while
+  Samsung's launcher showed about 44 apps. Filter on `show`, and on the
+  ten-character store ID pattern plus the few Samsung apps you want.
+- `getAppInfo(id).iconPath` loaded in an `<img>` for several apps. Not every
+  app has one, so keep a fallback.
+- Deep links through app control mostly did not work: one broadcaster's app
+  opened the requested series, the others tried only opened the app.
 
 Three details are easy to get wrong:
 
@@ -195,6 +270,31 @@ document.addEventListener('visibilitychange', function () {
 Also clear any held-key state on `blur` and when the document becomes hidden.
 Otherwise a key held across the transition can remain logically pressed.
 
+Do not treat page visibility as proof that the screen is on. An app restarted
+by the TV in standby reported itself visible while the screen was dark.
+
+## Running while hidden, and notification banners
+
+With `background-support="disable"` the page is frozen while another app is in
+front: timers and network stop. With `background-support="enable"` it kept
+running under Netflix, stayed connected to its server and posted a banner from
+there with the web `Notification` API.
+
+- Add the `http://tizen.org/privilege/notification` privilege. The TV asks the
+  user once, at the first `Notification.requestPermission()`.
+- The TV draws the banner over the app in front. It has one OK button, and
+  `onclick` reaches the hidden page. Pictures were not available.
+- Stop your own slideshows and video when `document.hidden` is true.
+- Not tested: whether the TV kills a hidden app when memory is short, or how
+  this behaves after a reboot before the app has been opened.
+
+## TV picture behind the app
+
+`tizen.tvwindow.show(..., [0, 0, 1920, 1080], 'MAIN', 'BEHIND')` puts the
+current TV source behind a transparent page (privilege
+`http://tizen.org/privilege/tv.window`). There is only one live video path:
+showing the source pauses video playing in the app.
+
 ## Test checklist
 
 Test on the TV, not only in a desktop browser preview:
@@ -219,7 +319,8 @@ A signed app can provide a full-screen interface, launch allowed apps, use the
 platform media player and store its own preferences. It cannot:
 
 - replace Smart Hub or take over the Home button;
-- run persistently in the background while hidden;
+- count on running forever while hidden (see
+  [background support](#running-while-hidden-and-notification-banners));
 - write system files or load arbitrary native libraries from its data;
 - read TV logs or files through the development connection.
 
