@@ -23,3 +23,11 @@ node_modules/
 *.key
 signing.json
 profiles.xml
+
+# Local development configuration (keep it under ~/.config/tizen-dev/)
+.env
+.env.*
+!.env.example
+config.local.*
+*.local
+local/

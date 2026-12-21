@@ -57,7 +57,8 @@ tizen version
 The first restore needs access to NuGet. Later builds can use the local cache.
 
 A configured Tizen signing profile is required. The commands below use
-`<profile>` as a placeholder.
+`<profile>` as a placeholder. For a shared local setup that keeps these values
+out of Git, see [local-configuration.md](local-configuration.md).
 
 ## Create a project
 

@@ -22,7 +22,9 @@ export PATH="$HOME/tizen-studio/tools/ide/bin:$HOME/tizen-studio/tools:$PATH"
 
 A configured signing profile is required. Create an author certificate in
 Tizen Studio's Certificate Manager and note the profile name; the commands below
-refer to it as `<profile>`.
+refer to it as `<profile>`. To share the SDK path, profile name and TV address
+across checkouts, see
+[local-configuration.md](local-configuration.md).
 
 ## Project structure and manifest
 
