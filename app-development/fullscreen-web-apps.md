@@ -288,12 +288,45 @@ there with the web `Notification` API.
 - Not tested: whether the TV kills a hidden app when memory is short, or how
   this behaves after a reboot before the app has been opened.
 
-## TV picture behind the app
+## TV picture and picture-in-picture
 
-`tizen.tvwindow.show(..., [0, 0, 1920, 1080], 'MAIN', 'BEHIND')` puts the
-current TV source behind a transparent page (privilege
-`http://tizen.org/privilege/tv.window`). There is only one live video path:
-showing the source pauses video playing in the app.
+`tizen.tvwindow` places the current TV source on the video plane, which sits
+below the app's graphics. It needs the
+`http://tizen.org/privilege/tv.window` privilege, and the page must be
+transparent wherever the picture should show. The results below come from
+UE55NU8009 tests on 2026-12-18, mostly with an HDMI source.
+
+```js
+// Whole screen, behind a transparent page:
+tizen.tvwindow.show(success, failure, [0, 0, 1920, 1080], 'MAIN', 'BEHIND');
+
+// A 624x351 tile in the top-right corner:
+tizen.tvwindow.show(success, failure, [1248, 48, 624, 351], 'MAIN', 'FRONT');
+```
+
+An HDMI picture scaled into a tile this way was confirmed on screen. Check by
+eye: a screen capture of the graphics plane does not include the video.
+
+The limit is one live video path:
+
+- `tizen.tvwindow.getAvailableWindows()` returned only `MAIN`, although the
+  firmware's model configuration advertises a `tv.pip` feature.
+- Showing the TV source while AVPlay was playing left the player `PAUSED`, with
+  no error event (seen twice). An app stream plus HDMI did not work.
+- With another app already playing video, `tvwindow.show` from a second app
+  reported success but no HDMI picture appeared. In that state
+  `tvwindow.setSource` never called back; the TV already reported that source.
+  Do not treat the success callback as proof of a picture.
+
+So a second video, whether a camera stream or HDMI, was not possible. What did
+work is the reverse of a video tile: show the TV source full screen with
+`'BEHIND'` and draw a small still image over it in the page, such as a camera
+snapshot reloaded every few seconds. It is a picture, not video. Close it on
+Back and when the app is hidden.
+
+This does not put a tile over another app. A newly launched app takes the whole
+screen and the app below it becomes hidden (YouTube went black). We found no
+app-level API for a small window that stays on top without taking focus.
 
 ## Test checklist
 
