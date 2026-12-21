@@ -57,7 +57,9 @@ Practical options, in increasing order of effort:
    how Smart Hub works.
 3. **A system launcher change.** Replacing the launcher is a firmware change,
    not an app package. It is outside the scope of app development and this
-   repository.
+   repository. [home-band-alternatives.md](home-band-alternatives.md) reviews
+   what tiz0wn's rooted Home-key remap shows and why it does not transfer to
+   this TV.
 
 [`cleanframe-tizen4/`](cleanframe-tizen4/) is a working example of the first
 option: a signed full-screen web app with a simple app grid, an editor and an

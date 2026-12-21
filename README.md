@@ -34,6 +34,9 @@ See [SECURITY.md](SECURITY.md) for how to report a security issue and
   C# Tizen.NET application as a `.tpk` on this generation of TV.
 - [Media and custom-home options](app-development/media-and-custom-home.md) —
   which experiences an app can provide and which belong to the platform.
+- [Home-band replacement: what tiz0wn shows](app-development/home-band-alternatives.md) —
+  why another project's Home-key takeover does not transfer to this TV, and
+  which band-design lessons do.
 - [CleanFrame for Tizen 4](app-development/cleanframe-tizen4/) — a reproducible
   patch and build script for adapting an existing open-source launcher-like app.
 - [Local development configuration](app-development/local-configuration.md) —
