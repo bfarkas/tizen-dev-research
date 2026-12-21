@@ -34,7 +34,6 @@ if ! [[ "$PACKAGE_ID" =~ ^[A-Za-z0-9]{10}$ ]]; then
   exit 1
 fi
 
-command -v node >/dev/null || { echo "node not found" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "python3 not found" >&2; exit 1; }
 TIZEN_CLI="$SDK/tools/ide/bin/tizen"
 [ -x "$TIZEN_CLI" ] || { echo "Tizen CLI not found at $TIZEN_CLI (set TIZEN_SDK)" >&2; exit 1; }
@@ -86,11 +85,8 @@ cat > "$SRC/.local/signing.json" <<EOF
 }
 EOF
 
-echo "==> installing build dependencies"
-(cd "$SRC" && npm ci --no-audit --no-fund >/dev/null)
-
 echo "==> packaging and signing"
-(cd "$SRC" && PATH="$SDK/tools/ide/bin:$PATH" npm run package)
+(cd "$SRC" && python3 scripts/package.py)
 
 ARTIFACT="$OUT/CleanFrame-tizen4-$COMMIT.wgt"
 cp "$SRC/dist/CleanFrame.wgt" "$ARTIFACT"
@@ -116,6 +112,7 @@ PY
 
 SHA=$(shasum -a 256 "$ARTIFACT" | awk '{print $1}')
 BYTES=$(wc -c < "$ARTIFACT" | tr -d ' ')
+VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$SRC/package.json")
 TIZEN_VER=$("$TIZEN_CLI" version 2>/dev/null | head -1 | tr -d '\r')
 
 cat > "$OUT/build.json" <<EOF
@@ -124,12 +121,11 @@ cat > "$OUT/build.json" <<EOF
   "sha256": "$SHA",
   "bytes": $BYTES,
   "cleanframe_commit": "$COMMIT",
-  "cleanframe_version": "0.6.1",
+  "cleanframe_version": "$VERSION",
   "package_id": "$PACKAGE_ID",
   "app_id": "$APP_ID",
   "required_version": "4.0",
   "tizen_cli": "$TIZEN_VER",
-  "node": "$(node --version)",
   "signed": true,
   "installed_by_script": false,
   "note": "Build/sign only; install with tizen install."

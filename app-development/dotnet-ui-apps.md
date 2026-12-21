@@ -351,11 +351,27 @@ static void PostStatus(string text)
 }
 ```
 
-Run a listener on the development host, for example:
+Run a listener on the development host. `python3 -m http.server` does not
+accept POST requests, so use a small handler that prints each message:
 
 ```sh
-python3 -m http.server 8000
+python3 - <<'PY'
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        print(repr(body.decode("utf-8", "replace")), flush=True)
+        self.send_response(204)
+        self.end_headers()
+
+TCPServer.allow_reuse_address = True
+TCPServer(("", 8000), Handler).serve_forever()
+PY
 ```
+
+It accepts messages from any host on the LAN, so stop it when you are done.
 
 Report useful state such as the app data path, API return values and concise
 exception messages. Do not send credentials, full environment dumps or personal

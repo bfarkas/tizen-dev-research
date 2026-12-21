@@ -11,7 +11,6 @@ ordinary sandboxed application using public developer tooling.
 | Tizen Studio | 10.0 |
 | Tizen CLI | 2.5.25 |
 | SDB | Tizen Studio's bundled version |
-| Node.js | 22+ (only needed by the CleanFrame build) |
 
 Tizen Studio does not necessarily put its CLI on `PATH`. For a default macOS
 installation:
@@ -157,7 +156,7 @@ These targets were verified on the tested firmware:
 | TV settings | App control with operation `http://tizen.org/appcontrol/operation/default`, target `org.tizen.menu`, data `MENUID=mainmenu` | Opens the main settings menu |
 | Installed apps | `tizen.application.getAppsInfo(...)` | Returns installed public and user apps |
 
-Two details are easy to get wrong:
+Three details are easy to get wrong:
 
 - Launching `org.tizen.menu` without the app-control arguments left the caller
   stuck on this firmware. Use the `MENUID` form.

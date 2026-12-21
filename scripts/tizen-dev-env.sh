@@ -25,7 +25,8 @@ fi
 export TIZEN_SDK="${TIZEN_SDK:-$HOME/tizen-studio}"
 : "${TV_HOST:=}"
 : "${TV_SDB_PORT:=26101}"
-: "${TV_SDB_TARGET:=${TV_HOST:+$TV_HOST:$TV_SDB_PORT}}"
+# Always derived, so sourcing again picks up a changed address.
+TV_SDB_TARGET="${TV_HOST:+$TV_HOST:$TV_SDB_PORT}"
 : "${TIZEN_PROFILE:=}"
 : "${DEV_HOST:=}"
 

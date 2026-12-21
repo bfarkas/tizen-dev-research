@@ -6,8 +6,10 @@ codec routing and the system launcher belong to the platform.
 
 ## The shared media pipeline
 
-Web apps play video through HTML5 `<video>`. Native Tizen apps use the AVPlay
-API. Both ultimately use the platform media player and its hardware decoders.
+Web apps can play video through HTML5 `<video>` or through Samsung's
+[AVPlay API](https://developer.samsung.com/smarttv/develop/api-references/samsung-product-api-references/avplay-api.html)
+(`webapis.avplay`). Both use the platform media player and its hardware
+decoders.
 
 That means hardware-accelerated decoding of the formats the TV supports is
 available to any app without extra work. It also means an app cannot add a
@@ -20,9 +22,9 @@ ARC. It depends on the platform audio sink and the TV's HDMI audio path, not on
 the app's playback code.
 
 - If the TV's own player does not pass DTS through, a third-party web app is
-  unlikely to add it. A native AVPlay app exposes more audio-sink controls than
-  the HTML5 wrapper, but whether that enables passthrough on this model was not
-  verified and remains uncertain.
+  unlikely to add it. AVPlay gives a web app more playback control than HTML5
+  `<video>`, but whether it enables passthrough on this model was not verified
+  and remains uncertain.
 - The practical fix is usually on the media server: have it transcode DTS to
   Dolby Digital (AC3), which this TV passes over ARC without difficulty.
 - Before writing an app, test a DTS file through the TV's built-in player. That

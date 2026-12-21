@@ -24,10 +24,9 @@ reports success.
 
 ## Requirements
 
-- Node.js 22 or newer
-- Python 3
+- Python 3.9 or newer
 - Tizen Studio with the CLI and a configured signing profile
-- Network access for the first upstream clone and `npm ci`
+- Network access for the first upstream clone
 
 ## Build
 

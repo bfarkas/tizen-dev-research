@@ -42,16 +42,20 @@ Example contents:
 
 ```sh
 # Tizen SDK and the signing profile configured in Tizen Studio.
-TIZEN_SDK="${TIZEN_SDK:-$HOME/tizen-studio}"
-TIZEN_PROFILE="${TIZEN_PROFILE:-your-profile-name}"
+TIZEN_SDK="$HOME/tizen-studio"
+TIZEN_PROFILE="your-profile-name"
 
 # Current TV address on the development LAN.
-TV_HOST="${TV_HOST:-192.0.2.10}"
-TV_SDB_PORT="${TV_SDB_PORT:-26101}"
+TV_HOST="192.0.2.10"
+TV_SDB_PORT="26101"
 
 # This development machine's address, when an app needs to reach a local server.
-DEV_HOST="${DEV_HOST:-192.0.2.20}"
+DEV_HOST="192.0.2.20"
 ```
+
+Use plain assignments as shown. With the `VAR="${VAR:-value}"` form, a value
+already exported in the shell wins, so sourcing the loader again after editing
+this file would keep the old address.
 
 The addresses shown above are documentation placeholders, not suggested
 values. Replace them with the current local addresses. The TV address can
@@ -73,7 +77,8 @@ source /path/to/tizen-dev-research/scripts/tizen-dev-env.sh
 ```
 
 It reads `~/.config/tizen-dev/config.sh`, sets `TV_SDB_TARGET` to
-`$TV_HOST:$TV_SDB_PORT`, and exports the variables. To use a different file,
+`$TV_HOST:$TV_SDB_PORT`, and exports the variables. Source it again after
+changing the file. To use a different file,
 set `TIZEN_DEV_CONFIG` before sourcing.
 
 Typical use from any app repository:
