@@ -15,7 +15,7 @@ entries for:
 - `acr0.samsungcloudsolution.net`
 - `dc.di.atlas.samsung.com`
 
-The resolver's blocking feature was enabled before the query window described
+The resolver's blocking feature was active during the query window described
 below. At first, however, only the TV's wired-network client entry was assigned
 to the TV group. The TV was using Wi-Fi. Its wireless client therefore remained
 in the resolver's Default group and received that group's broader block lists
@@ -40,11 +40,15 @@ resolver interface's row limit, not the TV's total number of queries.
 - All 1,000 rows fell between **00:54 and 01:35 local time on 31 October
   2026**, a span of about 41 minutes. How much of that time the TV was actually
   on and using the network was not recorded.
-- All 1,000 rows came after blocking had been enabled, but while the wireless
-  client was still in the Default group described above. The exact time the
-  blocking change was saved was not recorded.
+- The wireless client was still in the Default group described above. The denied
+  rows show that blocking was active during the window, but the time the change
+  was saved was not recorded, so it is not confirmed that every row came after
+  it.
 - Of those rows, **821 were denied and 179 were allowed**.
 - None of the 1,000 rows matched the three ACR and Atlas hostnames.
+- Whether the two apparent staging hosts found in the firmware,
+  `acr-us-stg.internetat.tv` and `osbstg.samsungqbe.com`, appeared was not
+  recorded.
 - `osb.samsungqbe.com` did appear, and was allowed. This is one of the two hosts
   [referenced by the media-analytics binary](analytics-services.md#media-analytics).
   It was not on the targeted deny list. How many times it was queried was not
@@ -76,6 +80,9 @@ those services or sends no analytics data:
 - The TV was not yet in the group containing the targeted three rules, so this
   is not a measurement of those rules blocking queries. It is an observation of
   which names were queried.
+- Most of the rows were denied queries. Retries after a denial may have inflated
+  the row count, and blocked hosts may have kept the TV from reaching the point
+  where it would look up other names. An unblocked TV might behave differently.
 - A missing name does not exclude cached answers, direct connections to an IP
   address, another DNS path such as DNS-over-HTTPS, or traffic outside the
   observation window.
