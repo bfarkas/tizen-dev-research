@@ -15,10 +15,12 @@ evidence stops.
   collection and policy updates when the relevant consent value is cleared.
   This is a property of that component's code. It does not establish that every
   telemetry path is gated by the same setting in practice.
-- In a small DNS-blocking observation, no queries matching the ACR or relay
-  domains appeared in the local DNS log. That experiment could not show
-  whether the services were running, whether other endpoints were used, or what
-  data would have been sent.
+- In a DNS-log observation, the 1,000 most recent logged queries for the TV
+  spanned 41 minutes and included other Samsung lookups, but none matched the
+  ACR or relay hostnames. The TV was not yet in the targeted blocking group
+  during that window, and the log could not show whether the services were
+  running, whether other endpoints were used, or what data would have been
+  sent.
 - Packaged startup configuration is stronger evidence than an installation
   hint, but it still does not prove what is running on a particular TV at a
   particular time.
@@ -29,8 +31,8 @@ evidence stops.
    services, their startup configuration and referenced endpoints.
 2. [Viewing-consent behavior](consent.md) — what the media-analytics code does
    with the viewing-consent value, and what that does not prove.
-3. [DNS-blocking observation](network-observations.md) — the network experiment
-   and its limitations.
+3. [DNS query-log observation](network-observations.md) — what the resolver log
+   showed and its limitations.
 4. [Method, evidence and limits](method-and-limits.md) — how the conclusions
    were reached and how to read them.
 

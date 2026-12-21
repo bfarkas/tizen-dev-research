@@ -1,38 +1,85 @@
-# DNS-blocking observation
+# DNS query observation
 
-A small experiment checked whether an owned TV's DNS queries exposed the
-analytics domains identified in the firmware.
+A local DNS resolver's query log was used to check whether an owned TV looked up
+the analytics hostnames identified in its firmware. Two reads of the log on
+31 October 2026 give a clearer picture than a simple "no matches", but they
+also show why the result is still limited.
 
 ## Setup
 
-The TV used the local network's DNS resolver, which kept a query log and
-supported per-client block lists. A dedicated group was created for the TV.
-The ACR and relay hostnames found in the firmware were placed on its deny list,
-and the TV's existing DHCP client entry was moved into that group.
+The TV used the local resolver for DNS, and the resolver kept a per-client
+query log. A TV-specific blocking group was created. It contained exact deny
+entries for:
 
-The relevant query log was checked after the change. At that point it contained
-about 6,100 queries from the network. None matched the blocked ACR or Atlas
-substrings.
+- `acr0.samsungcloudsolution.com`
+- `acr0.samsungcloudsolution.net`
+- `dc.di.atlas.samsung.com`
+
+The resolver's blocking feature was enabled before the query window described
+below. At first, however, only the TV's wired-network client entry was assigned
+to the TV group. The TV was using Wi-Fi. Its wireless client therefore remained
+in the resolver's Default group and received that group's broader block lists
+instead of the three targeted rules.
+
+The wireless client was moved into the TV group later, after the query-log
+check. No fresh TV query observation was made after that correction because the
+TV was then powered off. The counts below therefore describe the earlier
+configuration, not the final one.
+
+## What the query log showed
+
+At an earlier inspection, the resolver's client filter for the TV showed
+**6,113 queries**. That view did not record the start and end of the period it
+covered, or how many of those queries came before or after the blocking change.
+The count is therefore useful only as an indication of logged activity on that
+client, not as a denominator for the later observation.
+
+A second pass read the **1,000 most recent query rows** for the TV. This was the
+resolver interface's row limit, not the TV's total number of queries.
+
+- All 1,000 rows fell between **00:54 and 01:35 local time on 31 October
+  2026**, a span of about 41 minutes. How much of that time the TV was actually
+  on and using the network was not recorded.
+- All 1,000 rows came after blocking had been enabled, but while the wireless
+  client was still in the Default group described above. The exact time the
+  blocking change was saved was not recorded.
+- Of those rows, **821 were denied and 179 were allowed**.
+- None of the 1,000 rows matched the three ACR and Atlas hostnames.
+- Other Samsung hostnames did appear in the same TV-filtered rows, showing that
+  the TV's lookups were reaching this resolver. Examples included
+  `osb.samsungqbe.com`, which was allowed, and several Samsung content-delivery
+  hosts that were denied by the broad block list. Names from other services
+  were also present.
+
+The absence of ACR and Atlas names is therefore not an artifact of the TV
+making no DNS queries at all during the window. It does mean that those
+particular names were not looked up through this resolver in those 1,000 rows.
 
 ## What this does and does not show
 
-The result is consistent with the TV not querying those names during the
-observation window. It is not evidence that the services are inactive or that
-the TV sends no analytics data.
+The observation supports a modest statement: during a 41-minute window in
+which the TV made at least 1,000 DNS queries through the local resolver, it did
+not query the three ACR and Atlas hostnames by name. Other Samsung lookups from
+the TV did reach the resolver in the same window.
 
-Limitations:
+It does not show that the TV never contacts those services or sends no
+analytics data:
 
-- The check was an absence of matching names in one DNS log, not packet
-  capture. Encrypted DNS or direct connections to an IP address would not
-  appear as the expected name.
-- No post-change TV-originated query to the blocked names was observed, so the
-  experiment did not demonstrate that blocking changed the TV's behavior.
-- The query log could not show payloads, destinations reached by other host
-  names, or data sent before the change.
-- The services' runtime states were not established at the time.
-- This was one small observation on one network and firmware version.
+- Only the latest 1,000 rows were read, not the full log. The earlier 6,113
+  count had no recorded time window and cannot fill that gap.
+- The TV was not yet in the group containing the targeted three rules, so this
+  is not a measurement of those rules blocking queries. It is an observation of
+  which names were queried.
+- A missing name does not exclude cached answers, direct connections to an IP
+  address, another DNS path such as DNS-over-HTTPS, or traffic outside the
+  observation window.
+- The log records names and resolver decisions, not payloads or whether any
+  service was running.
+- The wire was not captured, and no post-correction check was made after the
+  TV was assigned to the targeted group.
+- This was one observation on one network and firmware version.
 
-A stronger test would combine a longer baseline, timestamped service-state
-observations and traffic capture on a controlled network. Until then, the
-network observation should be read as a weak negative signal, not a conclusion
-about collection.
+A stronger test would record a longer baseline with actual TV power state,
+apply the final group configuration, and capture traffic on a controlled
+network. Until then, the result should be read as narrow evidence of what the
+resolver saw, not as proof of what the TV does in general.

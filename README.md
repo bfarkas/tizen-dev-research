@@ -45,7 +45,7 @@ See [SECURITY.md](SECURITY.md) for how to report a security issue and
 - [Privacy overview](privacy/README.md)
 - [Analytics and ACR services in the firmware](privacy/analytics-services.md)
 - [Viewing-consent behavior](privacy/consent.md)
-- [DNS-blocking observation](privacy/network-observations.md)
+- [DNS query-log observation](privacy/network-observations.md)
 - [Method, evidence and limits](privacy/method-and-limits.md)
 
 ## Device baseline
