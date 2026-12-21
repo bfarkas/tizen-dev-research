@@ -52,6 +52,10 @@ The binary references two OSB hosts:
 The `stg` name appears to be a staging host. As with the ACR strings, its
 presence does not establish that a production TV contacts it.
 
+`osb.samsungqbe.com` was also seen in the TV's DNS queries during a
+[separate observation](network-observations.md). That shows the name was looked
+up, not that this service made the lookup or uploaded anything.
+
 Media analytics also contains the viewing-consent logic described in
 [consent.md](consent.md).
 

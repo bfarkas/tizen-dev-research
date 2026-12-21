@@ -45,11 +45,13 @@ resolver interface's row limit, not the TV's total number of queries.
   blocking change was saved was not recorded.
 - Of those rows, **821 were denied and 179 were allowed**.
 - None of the 1,000 rows matched the three ACR and Atlas hostnames.
-- Other Samsung hostnames did appear in the same TV-filtered rows, showing that
-  the TV's lookups were reaching this resolver. Examples included
-  `osb.samsungqbe.com`, which was allowed, and several Samsung content-delivery
+- `osb.samsungqbe.com` did appear, and was allowed. This is one of the two hosts
+  [referenced by the media-analytics binary](analytics-services.md#media-analytics).
+  It was not on the targeted deny list. How many times it was queried was not
+  recorded here.
+- Other Samsung hostnames appeared too, including several content-delivery
   hosts that were denied by the broad block list. Names from other services
-  were also present.
+  were also present. The TV's lookups were therefore reaching this resolver.
 
 The absence of ACR and Atlas names is therefore not an artifact of the TV
 making no DNS queries at all during the window. It does mean that those
@@ -59,11 +61,15 @@ particular names were not looked up through this resolver in those 1,000 rows.
 
 The observation supports a modest statement: during a 41-minute window in
 which the TV made at least 1,000 DNS queries through the local resolver, it did
-not query the three ACR and Atlas hostnames by name. Other Samsung lookups from
-the TV did reach the resolver in the same window.
+not query the three ACR and Atlas hostnames by name. It did query
+`osb.samsungqbe.com`, a hostname referenced by the media-analytics binary.
 
-It does not show that the TV never contacts those services or sends no
-analytics data:
+The `osb.samsungqbe.com` lookup shows that something on the TV resolved that
+name. It does not show which process asked for it, whether a connection
+followed, or whether any data was sent.
+
+The absence of the ACR and Atlas names does not show that the TV never contacts
+those services or sends no analytics data:
 
 - Only the latest 1,000 rows were read, not the full log. The earlier 6,113
   count had no recorded time window and cannot fill that gap.

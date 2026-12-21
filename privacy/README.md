@@ -16,11 +16,12 @@ evidence stops.
   This is a property of that component's code. It does not establish that every
   telemetry path is gated by the same setting in practice.
 - In a DNS-log observation, the 1,000 most recent logged queries for the TV
-  spanned 41 minutes and included other Samsung lookups, but none matched the
-  ACR or relay hostnames. The TV was not yet in the targeted blocking group
+  spanned 41 minutes. They included `osb.samsungqbe.com`, a host referenced by
+  the media-analytics binary, but none matched the three ACR and relay hostnames
+  checked. A lookup does not show which process made it or that data was sent.
+  The TV was not yet in the targeted blocking group
   during that window, and the log could not show whether the services were
-  running, whether other endpoints were used, or what data would have been
-  sent.
+  running, whether other endpoints were used, or what any traffic contained.
 - Packaged startup configuration is stronger evidence than an installation
   hint, but it still does not prove what is running on a particular TV at a
   particular time.
