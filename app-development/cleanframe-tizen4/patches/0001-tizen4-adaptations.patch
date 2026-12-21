@@ -1,0 +1,59 @@
+diff --git a/app/device.js b/app/device.js
+index 6ad82b4..d31f537 100644
+--- a/app/device.js
++++ b/app/device.js
+@@ -57,7 +57,17 @@
+     } catch (err) { finish(failure(err)); }
+   }
+   function home(done) { launchApp('com.samsung.tv.csfs', done); }
+-  function settings(done) { launchApp('com.samsung.tv.coba.setting', done); }
++  // Tizen 4.0 has no com.samsung.tv.coba.setting. The 2018 settings UI is
++  // org.tizen.menu, opened with the main menu category via MENUID.
++  function settings(done) {
++    if (!api()) { unavailable(done); return; }
++    var finish = bounded(done);
++    try {
++      var data = [new tizen.ApplicationControlData('MENUID', ['mainmenu'])];
++      var control = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/default', null, null, null, data);
++      api().launchAppControl(control, 'org.tizen.menu', function () { finish(null); }, function (err) { finish(failure(err)); });
++    } catch (err) { finish(failure(err)); }
++  }
+   function apps(done) {
+     if (!api()) { unavailable(done); return; }
+     // Large installed catalogues can take longer than a launch response.
+diff --git a/app/main.js b/app/main.js
+index 99133f4..ca10e8a 100644
+--- a/app/main.js
++++ b/app/main.js
+@@ -491,7 +491,8 @@
+   }
+ 
+   /* ---------- Navigation targets ---------- */
+-  function utils() { return ['art', 'apps', 'settings']; }
++  // Art Mode is Frame-only; this build targets a non-Frame Tizen 4 set.
++  function utils() { return ['apps', 'settings']; }
+   /* prev/next run along the apps; out goes to the controls, inn comes back (or to a per-app action). */
+   function axes() {
+     var v = S.c.layout === 'list';
+@@ -1843,14 +1844,19 @@
+   });
+   document.addEventListener('keyup', function (ev) { delete heldKeys[ev.keyCode]; });
+   window.addEventListener('blur', function () { heldKeys = {}; });
+-  window.addEventListener('focus', function () { release(); focusStage(); after(); updateClock(); });
++  // After a native app (TV settings) returns, Tizen can leave the web view
++  // unfocused for a moment. Re-assert focus a few times so remote input works.
++  function refocusSoon() {
++    [250, 900, 1800].forEach(function (ms) { setTimeout(focusStage, ms); });
++  }
++  window.addEventListener('focus', function () { release(); focusStage(); after(); updateClock(); refocusSoon(); });
+   document.addEventListener('visibilitychange', function () {
+     heldKeys = {};
+     if (document.hidden) { pauseRotation(); clearTimeout(clockTimer); }
+     else {
+       release();
+       if (S.c.bg === 'photo' && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });
+-      after(); updateClock(); focusStage();
++      after(); updateClock(); focusStage(); refocusSoon();
+     }
+   });
+   window.addEventListener('resize', fit);

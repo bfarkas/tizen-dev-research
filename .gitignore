@@ -1,0 +1,25 @@
+# macOS / editor
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Local build and checkout artifacts
+.work/
+out/
+bin/
+obj/
+node_modules/
+
+# Local environment and editor state
+.venv/
+.vscode/
+.idea/
+
+# Signing material and credentials
+*.p12
+*.pem
+*.key
+signing.json
+profiles.xml
