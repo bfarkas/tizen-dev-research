@@ -60,3 +60,10 @@ See [SECURITY.md](SECURITY.md) for how to report a security issue and
 Development findings describe this device generation and SDK combination. Other
 models and firmware versions may differ; verify the runtime and API versions
 before applying the same configuration elsewhere.
+
+## License
+
+The text and scripts in this repository are available under the
+[MIT License](LICENSE). The CleanFrame patch contains excerpts of CleanFrame,
+which remain under its own MIT license; see
+[LICENSE.CleanFrame](app-development/cleanframe-tizen4/LICENSE.CleanFrame).
