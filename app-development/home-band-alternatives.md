@@ -5,7 +5,8 @@ An assessment of
 our UE55NU8009 (Tizen 4.0) work. This note records the architectural
 conclusions and design lessons only. It deliberately does not reproduce the
 project's exploit chain, trigger details, system database edits, offsets or
-payloads.
+payloads. [vetro-assessment.md](vetro-assessment.md) does the same for a
+launcher/debloater project.
 
 ## Verdict
 
